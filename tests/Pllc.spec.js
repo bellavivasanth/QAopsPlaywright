@@ -1,0 +1,40 @@
+const { test, expect } = require('@playwright/test');
+
+
+test('Playwright Special locators', async ({ page }) => {
+    await page.goto("https://rahulshettyacademy.com/angularpractice/");
+    await page.getByLabel("Check me out if you Love IceCreams!").check();
+    await page.getByLabel("Employed").check();
+    await page.getByLabel('Gender').selectOption("Female");
+    await page.getByPlaceholder("Password").fill("abc123");
+    await page.getByRole("button",{name:'Submit'}).click();
+    await page.getByText("Success! The Form has been submitted successfully!.").isVisible();
+    //5 seconds default timeout for expect assertions--(10000) step level
+    //5 seconds global level---playwright.config.js---expect(5000) 
+    await expect(page.getByText("Success! The Form has been submitted successfully!.")).toBeVisible({timeout:10000});
+    await page.getByRole("link",{name:"Shop"}).click();
+    //list of elements and add to cart
+    await page.locator("app-card").filter({hasText:'Nokia Edge'}).getByRole("button").click();
+
+});
+
+test('Playwright test level timeout', async ({ page }) => {
+    test.setTimeout(60000);
+    const slowExpect=expect.configure({timeout:9000});
+    await page.goto("https://rahulshettyacademy.com/angularpractice/");
+    await page.getByLabel("Check me out if you Love IceCreams!").check();
+    await page.getByLabel("Employed").check();
+    await page.getByLabel("Gender").selectOption("Female");
+    await page.getByPlaceholder("Password").fill("abc123");
+    await page.getByRole("button",{name:'Submit'}).click();
+    await page.getByText("Success! The Form has been submitted successfully!.").isVisible();
+    await slowExpect(page.getByText("Success! The Form has been submitted successfully!.")).toBeVisible();
+    await page.getByRole("link",{name:"Shop"}).click();
+    await slowExpect(page.locator(".my-4").first()).toHaveText("Shop");
+    //list of elements and add to cart
+    await page.locator("app-card").filter({hasText:'Nokia Edge'}).getByRole("button").click();
+    
+
+
+});
+
